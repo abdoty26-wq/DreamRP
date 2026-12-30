@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamRP | We Are Not Just An MTA Server</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Orbitron, Rajdhani & Cairo (Arabic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        heading: ['Rajdhani', 'sans-serif'],
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#05080f',
+                        surface: '#0b1120',
+                        electric: '#3b82f6',
+                        neonCyan: '#06b6d4',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #05080f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* RTL Support for Arabic */
+        html[dir="rtl"] body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        html[dir="rtl"] .font-display {
+            letter-spacing: 0 !important;
+        }
+
+        /* Glassmorphism Navbar */
+        .glass-nav {
+            background: rgba(5, 8, 15, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.14);
+        }
+
+        /* Hero Grid & Radial Glows */
+        .hero-bg {
+            background-color: #05080f;
+            background-image:
+                radial-gradient(circle at 20% 25%, rgba(59, 130, 246, 0.26) 0%, transparent 45%),
+                radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.2) 0%, transparent 48%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 54px 54px, 54px 54px;
+        }
+
+        .section-grid {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+            background-size: 42px 42px;
+        }
+
+        /* Glass Card */
+        .dream-card {
+            background: linear-gradient(155deg, rgba(13, 22, 42, 0.9), rgba(8, 13, 26, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .dream-card:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+            box-shadow: 0 18px 42px -14px rgba(6, 182, 212, 0.22);
+            transform: translateY(-4px);
+        }
+
+        /* Glow Effects */
+        .glow-btn {
+            box-shadow: 0 0 24px rgba(59, 130, 246, 0.42);
+            transition: all 0.25s ease;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 34px rgba(6, 182, 212, 0.65);
+            transform: translateY(-2px);
+        }
+        .text-glow {
+            text-shadow: 0 0 38px rgba(6, 182, 212, 0.48);
+        }
+
+        /* Scroll Bounce Indicator */
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); opacity: 0.7; }
+            50% { transform: translateY(8px); opacity: 1; }
+        }
+        .scroll-indicator {
+            animation: scrollBounce 2s infinite ease-in-out;
+        }
+
+        /* Pulsing Green Dot */
+        .pulse-dot {
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+            animation: pulseGreen 2s infinite;
+        }
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+            70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal Backdrop */
+        .modal-backdrop {
+            background: rgba(3, 6, 12, 0.85);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neonCyan selection:text-black">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#0b1120]/95 border border-neonCyan/50 text-white px-5 py-3.5 rounded-xl shadow-[0_0_28px_rgba(6,182,212,0.3)] flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-neonCyan text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">Action completed!</span>
+        </div>
+    </div>
+
+    <!-- 1. Sticky Glassmorphism Navbar -->
+    <header class="glass-nav fixed top-0 left-0 right-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-electric to-neonCyan flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.45)] group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-bolt text-black text-base"></i>
+                    </div>
+                    <span class="font-display font-black text-xl tracking-wider text-white">
+                        Dream<span class="text-neonCyan text-glow">RP</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden xl:flex items-center gap-6">
+                    <a href="#home" data-i18n="nav_home" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Home</a>
+                    <a href="#download" data-i18n="nav_about" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">About</a>
+                    <a href="#highlights" data-i18n="nav_gallery" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Gallery</a>
+                    <a href="#highlights" data-i18n="nav_creators" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Content Creators</a>
+                    <a href="#supporters" data-i18n="nav_partners" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Partners</a>
+                    <a href="#stats" data-i18n="nav_whitelist" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Whitelist</a>
+                    <a href="#community" data-i18n="nav_contact" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Contact</a>
+                </nav>
+
+                <!-- Right Controls: Language Switcher, Login, Mobile Toggle -->
+                <div class="flex items-center gap-3">
+                    <!-- Language Dropdown -->
+                    <div class="relative">
+                        <button id="lang-btn" onclick="toggleLangMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface/90 border border-white/10 hover:border-neonCyan/40 text-xs font-semibold text-slate-200 transition-all">
+                            <i class="fa-solid fa-globe text-neonCyan"></i>
+                            <span id="current-lang-label">English</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div id="lang-menu" class="hidden absolute right-0 mt-2 w-40 rounded-xl bg-surface border border-neonCyan/30 shadow-2xl overflow-hidden z-50">
+                            <button onclick="setLanguage('en')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-electric/20 hover:text-neonCyan transition-colors">English</button>
+                            <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-electric/20 hover:text-neonCyan transition-colors">العربية</button>
+                            <button onclick="setLanguage('fr')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-electric/20 hover:text-neonCyan transition-colors">Français</button>
+                            <button onclick="setLanguage('tzm')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-electric/20 hover:text-neonCyan transition-colors">ⵜⴰⵎⴰⵣⵉⵖⵜ</button>
+                        </div>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button onclick="openLoginModal()" class="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-electric to-neonCyan text-white font-display font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl glow-btn">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn_login">Login</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" aria-label="Toggle Menu" class="xl:hidden p-2.5 rounded-xl text-slate-300 hover:text-neonCyan hover:bg-white/5 transition-colors">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-void/95 border-b border-neonCyan/15 px-4 pt-2 pb-6 space-y-1">
+            <a href="#home" data-i18n="nav_home" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Home</a>
+            <a href="#download" data-i18n="nav_about" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">About</a>
+            <a href="#highlights" data-i18n="nav_gallery" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Gallery</a>
+            <a href="#highlights" data-i18n="nav_creators" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Content Creators</a>
+            <a href="#supporters" data-i18n="nav_partners" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Partners</a>
+            <a href="#stats" data-i18n="nav_whitelist" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Whitelist</a>
+            <a href="#community" data-i18n="nav_contact" class="mobile-link block px-4 py-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-neonCyan font-medium">Contact</a>
+            <button onclick="openLoginModal(); closeMobileMenu();" class="w-full mt-3 bg-gradient-to-r from-electric to-neonCyan text-white font-display font-bold text-xs tracking-wider uppercase px-5 py-3.5 rounded-xl glow-btn">
+                <i class="fa-solid fa-right-to-bracket mr-2"></i> <span data-i18n="btn_login">Login</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. Full-Viewport Hero Section -->
+    <section id="home" class="hero-bg relative min-h-screen flex flex-col justify-center items-center pt-28 pb-14 overflow-hidden">
+        <!-- Ambient Radial Glows -->
+        <div class="absolute top-24 -left-32 w-96 h-96 bg-electric/20 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute bottom-20 -right-32 w-96 h-96 bg-neonCyan/18 rounded-full blur-[140px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Version & Status Pills -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface/90 border border-emerald-500/35 text-xs font-display font-semibold tracking-wider text-emerald-300 uppercase">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                    <span data-i18n="pill_season">Current season 1</span>
+                </span>
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface/90 border border-neonCyan/35 text-xs font-display font-semibold tracking-wider text-neonCyan uppercase">
+                    <i class="fa-solid fa-code-branch text-[11px]"></i>
+                    <span data-i18n="pill_build">Current build 1.0.0</span>
+                </span>
+            </div>
+
+            <!-- Main Brand Title -->
+            <h1 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl tracking-tight text-white leading-none mb-5">
+                Dream<span class="bg-gradient-to-r from-electric via-neonCyan to-blue-400 bg-clip-text text-transparent text-glow">RP</span>
+            </h1>
+
+            <!-- Tagline -->
+            <p data-i18n="hero_tagline" class="font-heading font-semibold text-xl sm:text-3xl text-slate-300 tracking-wide max-w-2xl mx-auto mb-10">
+                We are not just an MTA Server
+            </p>
+
+            <!-- Dual CTAs -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="#download" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-electric to-neonCyan text-white font-display font-bold text-xs sm:text-sm tracking-wider uppercase px-9 py-4 rounded-xl glow-btn">
+                    <i class="fa-solid fa-rocket"></i> <span data-i18n="hero_cta_start">Get Started</span>
+                </a>
+                <button onclick="copyToClipboard('https://discord.gg/dreamrp', 'Discord invite copied!')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-surface/90 hover:bg-slate-800 border border-neonCyan/35 text-white hover:text-neonCyan font-display font-semibold text-xs sm:text-sm tracking-wider uppercase px-9 py-4 rounded-xl transition-all">
+                    <i class="fa-brands fa-discord text-neonCyan text-base"></i> <span data-i18n="hero_cta_discord">Join Discord</span>
+                </button>
+            </div>
+
+            <!-- Scroll To Explore Indicator -->
+            <a href="#download" class="inline-flex flex-col items-center gap-2 text-slate-400 hover:text-neonCyan transition-colors scroll-indicator">
+                <span data-i18n="scroll_explore" class="text-[11px] font-display uppercase tracking-[0.22em]">Scroll to explore</span>
+                <i class="fa-solid fa-chevron-down text-sm text-neonCyan"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. Getting Started — DOWNLOAD & PLAY -->
+    <section id="download" class="py-20 sm:py-28 section-grid">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">Getting Started</span>
+                <h2 data-i18n="dl_title" class="font-display font-bold text-3xl sm:text-5xl text-white mt-3">DOWNLOAD &amp; PLAY</h2>
+                <p data-i18n="dl_sub" class="text-slate-400 text-sm sm:text-base mt-3">Everything you need to join the most immersive Moroccan roleplay experience.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: GTA San Andreas Classic -->
+                <div class="dream-card rounded-3xl p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-electric/15 border border-electric/35 flex items-center justify-center text-electric font-display font-black text-lg">01</div>
+                            <i class="fa-solid fa-compact-disc text-2xl text-slate-500"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">GTA San Andreas</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-8">
+                            Install the classic PC edition of GTA San Andreas for MTA.
+                        </p>
+                    </div>
+                    <button onclick="showToast('Redirecting to GTA:SA Classic Edition guide...')" class="w-full py-3.5 rounded-xl bg-white/5 hover:bg-electric/25 border border-white/10 hover:border-electric/50 text-white font-display text-xs font-semibold uppercase tracking-wider transition-all">
+                        <i class="fa-solid fa-download mr-2 text-electric"></i> Get the Gta San Andreas
+                    </button>
+                </div>
+
+                <!-- Card 2: Multi Theft Auto -->
+                <div class="dream-card rounded-3xl p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-neonCyan/15 border border-neonCyan/35 flex items-center justify-center text-neonCyan font-display font-black text-lg">02</div>
+                            <i class="fa-solid fa-gamepad text-2xl text-slate-500"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Multi Theft Auto</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-8">
+                            The multiplayer modification that makes GTA San Andreas online possible.
+                        </p>
+                    </div>
+                    <button onclick="showToast('Downloading Multi Theft Auto (MTA:SA) client...')" class="w-full py-3.5 rounded-xl bg-white/5 hover:bg-neonCyan/20 border border-white/10 hover:border-neonCyan/50 text-white font-display text-xs font-semibold uppercase tracking-wider transition-all">
+                        <i class="fa-solid fa-download mr-2 text-neonCyan"></i> Download MTA
+                    </button>
+                </div>
+
+                <!-- Card 3: DreamRP -->
+                <div class="dream-card rounded-3xl p-7 flex flex-col justify-between border-neonCyan/40 shadow-[0_0_32px_rgba(6,182,212,0.12)] reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-electric to-neonCyan flex items-center justify-center text-black font-display font-black text-lg">03</div>
+                            <i class="fa-solid fa-bolt text-2xl text-neonCyan"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">DreamRP</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Connect to Server: Open Discord with your linked account, then sign in through DreamRP Client.
+                        </p>
+                        <!-- Quick Copy IP Bar -->
+                        <div class="flex items-center justify-between gap-2 rounded-xl bg-void/80 border border-white/10 px-3.5 py-2.5 mb-5">
+                            <code class="text-[11px] sm:text-xs font-mono text-neonCyan truncate">mtasa://play.dreamrp.gg:22003</code>
+                            <button onclick="copyToClipboard('mtasa://play.dreamrp.gg:22003', 'Server IP copied!')" class="shrink-0 text-slate-300 hover:text-neonCyan transition-colors" title="Copy IP">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Launching DreamRP IP Copied...')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-electric to-neonCyan text-white font-display text-xs font-bold uppercase tracking-wider glow-btn">
+                        <i class="fa-solid fa-rocket mr-2"></i> Get DreamRP IP
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Server Stats Row (5 Glowing Metric Cards) -->
+    <section id="stats" class="py-16 sm:py-24 bg-[#070b14] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 reveal">
+                <div class="dream-card rounded-2xl p-6 text-center">
+                    <i class="fa-solid fa-users text-electric text-xl mb-3"></i>
+                    <div class="font-display font-black text-3xl text-white">0</div>
+                    <div class="text-xs font-heading uppercase tracking-widest text-slate-400 mt-1">Accounts</div>
+                </div>
+                <div class="dream-card rounded-2xl p-6 text-center">
+                    <i class="fa-solid fa-id-card text-neonCyan text-xl mb-3"></i>
+                    <div class="font-display font-black text-3xl text-neonCyan">0</div>
+                    <div class="text-xs font-heading uppercase tracking-widest text-slate-400 mt-1">Whitelisted</div>
+                </div>
+                <div class="dream-card rounded-2xl p-6 text-center">
+                    <i class="fa-solid fa-shield-halved text-blue-400 text-xl mb-3"></i>
+                    <div class="font-display font-black text-3xl text-white">0</div>
+                    <div class="text-xs font-heading uppercase tracking-widest text-slate-400 mt-1">Staff</div>
+                </div>
+                <div class="dream-card rounded-2xl p-6 text-center">
+                    <i class="fa-solid fa-trophy text-amber-400 text-xl mb-3"></i>
+                    <div class="font-display font-black text-3xl text-white">0</div>
+                    <div class="text-xs font-heading uppercase tracking-widest text-slate-400 mt-1">Top Players</div>
+                </div>
+                <div class="dream-card rounded-2xl p-6 text-center col-span-2 md:col-span-1">
+                    <i class="fa-brands fa-discord text-indigo-400 text-xl mb-3"></i>
+                    <div class="font-display font-black text-3xl text-white">0</div>
+                    <div class="text-xs font-heading uppercase tracking-widest text-slate-400 mt-1">Discord</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-10 reveal">
+                <a href="#highlights" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-surface hover:bg-slate-800 border border-neonCyan/35 text-white hover:text-neonCyan font-display text-xs font-semibold uppercase tracking-wider transition-all">
+                    <i class="fa-solid fa-images text-neonCyan"></i> Explore Gallery
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. The Team — OUR STAFF -->
+    <section id="staff" class="py-20 sm:py-28 section-grid">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">The Team</span>
+                <h2 data-i18n="staff_title" class="font-display font-bold text-3xl sm:text-5xl text-white mt-3">OUR STAFF</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">Meet the dedicated people behind DreamRP.</p>
+            </div>
+
+            <!-- Staff Grid (Populated via JS) -->
+            <div id="staff-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 reveal"></div>
+
+            <div class="text-center mt-10 reveal">
+                <button id="toggle-staff-btn" onclick="toggleStaff()" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-surface hover:bg-electric/20 border border-neonCyan/35 text-neonCyan font-display text-xs font-semibold uppercase tracking-wider transition-all">
+                    <span>Show All Staff</span> <i class="fa-solid fa-chevron-down text-[11px]"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SUPPORTERS — All Time Top Donators -->
+    <section id="supporters" class="py-20 sm:py-24 bg-[#070b14] border-y border-white/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">All Time Top Donators</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-3">SUPPORTERS</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">Thank you to everyone who supports DreamRP.</p>
+            </div>
+
+            <div id="supporters-list" class="space-y-3.5 reveal"></div>
+
+            <div class="text-center mt-9 reveal">
+                <button id="toggle-supporters-btn" onclick="toggleSupporters()" class="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-surface hover:bg-electric/20 border border-neonCyan/35 text-neonCyan font-display text-xs font-semibold uppercase tracking-wider transition-all">
+                    <span>Show More</span> <i class="fa-solid fa-chevron-down text-[11px]"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. YouTube — HIGHLIGHTS -->
+    <section id="highlights" class="py-20 sm:py-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">YouTube</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-3">HIGHLIGHTS</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">Some of our best moments captured on camera.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Video 1 -->
+                <div class="dream-card rounded-2xl overflow-hidden group reveal">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://placehold.co/640x360/0b1120/06b6d4?text=DreamRP+Season+1+Trailer" onerror="this.src='https://placehold.co/640x360/0b1120/ffffff?text=DreamRP+Trailer'" alt="Season 1 Trailer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent"></div>
+                        <button onclick="showToast('Opening video on YouTube...')" class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-electric/90 group-hover:bg-neonCyan text-white group-hover:text-black flex items-center justify-center shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all">
+                                <i class="fa-solid fa-play ml-1"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-display font-bold text-white text-base mb-3">DreamRP Season 1 — Official Cinematic Trailer</h3>
+                        <button onclick="showToast('Opening YouTube Highlight #1...')" class="text-xs font-display font-semibold uppercase tracking-wider text-neonCyan hover:text-white transition-colors">
+                            <i class="fa-brands fa-youtube mr-1.5 text-red-500"></i> Watch on YouTube
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 2 -->
+                <div class="dream-card rounded-2xl overflow-hidden group reveal">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://placehold.co/640x360/0b1120/3b82f6?text=LSPD+vs+Street+Racers" onerror="this.src='https://placehold.co/640x360/0b1120/ffffff?text=LSPD+Pursuit'" alt="LSPD Pursuit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent"></div>
+                        <button onclick="showToast('Opening video on YouTube...')" class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-electric/90 group-hover:bg-neonCyan text-white group-hover:text-black flex items-center justify-center shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all">
+                                <i class="fa-solid fa-play ml-1"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-display font-bold text-white text-base mb-3">Midnight Pursuit — LSPD vs Underground Racers</h3>
+                        <button onclick="showToast('Opening YouTube Highlight #2...')" class="text-xs font-display font-semibold uppercase tracking-wider text-neonCyan hover:text-white transition-colors">
+                            <i class="fa-brands fa-youtube mr-1.5 text-red-500"></i> Watch on YouTube
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 3 -->
+                <div class="dream-card rounded-2xl overflow-hidden group reveal">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://placehold.co/640x360/0b1120/10b981?text=DREAMBANK+Vault+Heist" onerror="this.src='https://placehold.co/640x360/0b1120/ffffff?text=Vault+Heist'" alt="DREAMBANK Heist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent"></div>
+                        <button onclick="showToast('Opening video on YouTube...')" class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-electric/90 group-hover:bg-neonCyan text-white group-hover:text-black flex items-center justify-center shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all">
+                                <i class="fa-solid fa-play ml-1"></i>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-display font-bold text-white text-base mb-3">The Biggest Heist in Moroccan RP History</h3>
+                        <button onclick="showToast('Opening YouTube Highlight #3...')" class="text-xs font-display font-semibold uppercase tracking-wider text-neonCyan hover:text-white transition-colors">
+                            <i class="fa-brands fa-youtube mr-1.5 text-red-500"></i> Watch on YouTube
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. DREAMRP MERCHANDISE -->
+    <section id="merch" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto rounded-3xl overflow-hidden border border-neonCyan/30 bg-gradient-to-br from-[#0d1c3a] via-[#081020] to-[#05080f] p-7 sm:p-12 shadow-[0_0_55px_rgba(59,130,246,0.16)] reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">Limited Drop</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">DREAMRP MERCHANDISE</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-2">Rep the city offline with our exclusive dark-mode streetwear collection.</p>
+                </div>
+                <button onclick="showToast('DreamRP Merch store opening soon!')" class="self-start md:self-auto px-6 py-3 rounded-xl bg-gradient-to-r from-electric to-neonCyan text-white font-display text-xs font-bold uppercase tracking-wider glow-btn">
+                    <i class="fa-solid fa-bag-shopping mr-2"></i> Notify Me
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="dream-card rounded-2xl p-5 text-center">
+                    <div class="h-44 rounded-xl bg-void/80 border border-white/10 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-shirt text-6xl text-neonCyan drop-shadow-[0_0_18px_rgba(6,182,212,0.45)]"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-white text-sm">DreamRP Oversized Hoodie</h3>
+                    <p class="text-xs text-slate-400 mt-1">Midnight Black / Neon Cyan</p>
+                </div>
+                <div class="dream-card rounded-2xl p-5 text-center">
+                    <div class="h-44 rounded-xl bg-void/80 border border-white/10 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-vest text-6xl text-electric drop-shadow-[0_0_18px_rgba(59,130,246,0.45)]"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-white text-sm">Season 1 Tech Jacket</h3>
+                    <p class="text-xs text-slate-400 mt-1">Reflective Logo Edition</p>
+                </div>
+                <div class="dream-card rounded-2xl p-5 text-center">
+                    <div class="h-44 rounded-xl bg-void/80 border border-white/10 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-hat-cowboy text-6xl text-blue-300 drop-shadow-[0_0_18px_rgba(147,197,253,0.4)]"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-white text-sm">DreamRP Snapback Cap</h3>
+                    <p class="text-xs text-slate-400 mt-1">Embroidered Electric Crest</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Community — FOLLOW US -->
+    <section id="community" class="py-20 sm:py-24 bg-[#070b14] border-t border-white/5">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <span class="text-neonCyan font-display text-xs tracking-[0.22em] uppercase font-semibold">Community</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-3">FOLLOW US</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">Stay connected and never miss an update.</p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 reveal">
+                <button onclick="showToast('YouTube: DreamRP Official')" class="dream-card rounded-2xl p-6 text-center group">
+                    <i class="fa-brands fa-youtube text-3xl text-red-500 group-hover:scale-110 transition-transform mb-3 block"></i>
+                    <div class="font-display font-bold text-white text-sm">YouTube</div>
+                    <div class="text-xs text-slate-400 mt-1">Trailers &amp; Clips</div>
+                </button>
+                <button onclick="showToast('Instagram: @dreamrp.ma')" class="dream-card rounded-2xl p-6 text-center group">
+                    <i class="fa-brands fa-instagram text-3xl text-pink-500 group-hover:scale-110 transition-transform mb-3 block"></i>
+                    <div class="font-display font-bold text-white text-sm">Instagram</div>
+                    <div class="text-xs text-slate-400 mt-1">Daily Snaps</div>
+                </button>
+                <button onclick="showToast('WhatsApp Channel link copied!')" class="dream-card rounded-2xl p-6 text-center group">
+                    <i class="fa-brands fa-whatsapp text-3xl text-emerald-400 group-hover:scale-110 transition-transform mb-3 block"></i>
+                    <div class="font-display font-bold text-white text-sm">WhatsApp</div>
+                    <div class="text-xs text-slate-400 mt-1">Server Alerts</div>
+                </button>
+                <button onclick="copyToClipboard('https://discord.gg/dreamrp', 'Discord invite copied!')" class="dream-card rounded-2xl p-6 text-center group">
+                    <i class="fa-brands fa-discord text-3xl text-indigo-400 group-hover:scale-110 transition-transform mb-3 block"></i>
+                    <div class="font-display font-bold text-white text-sm">Discord</div>
+                    <div class="text-xs text-slate-400 mt-1">11,001 Members</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. Multi-Column Footer -->
+    <footer class="border-t border-white/10 bg-[#03050a] pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+                <!-- Brand -->
+                <div>
+                    <a href="#home" class="flex items-center gap-3 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-neonCyan flex items-center justify-center">
+                            <i class="fa-solid fa-bolt text-black text-sm"></i>
+                        </div>
+                        <span class="font-display font-black text-lg tracking-wider text-white">Dream<span class="text-neonCyan">RP</span></span>
+                    </a>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xs">
+                        Morocco’s next-generation MTA:SA Roleplay community. Serious stories, custom systems, and unforgettable moments.
+                    </p>
+                </div>
+
+                <!-- DreamRP Links -->
+                <div>
+                    <h4 class="font-display font-bold text-xs uppercase tracking-widest text-white mb-4">DreamRP</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#download" class="hover:text-neonCyan transition-colors">How to Play</a></li>
+                        <li><a href="#home" class="hover:text-neonCyan transition-colors">About</a></li>
+                        <li><a href="#supporters" class="hover:text-neonCyan transition-colors">Partners</a></li>
+                        <li><a href="#highlights" class="hover:text-neonCyan transition-colors">Gallery</a></li>
+                        <li><a href="#highlights" class="hover:text-neonCyan transition-colors">Content Creators</a></li>
+                        <li><a href="#stats" class="hover:text-neonCyan transition-colors">Dream System</a></li>
+                    </ul>
+                </div>
+
+                <!-- Policies -->
+                <div>
+                    <h4 class="font-display font-bold text-xs uppercase tracking-widest text-white mb-4">Policies</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="javascript:void(0)" onclick="showToast('Privacy Policy viewer coming soon.')" class="hover:text-neonCyan transition-colors">Privacy Policy</a></li>
+                        <li><a href="javascript:void(0)" onclick="showToast('Terms of Service viewer coming soon.')" class="hover:text-neonCyan transition-colors">Terms of Service</a></li>
+                        <li><a href="#community" class="hover:text-neonCyan transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 text-center space-y-2">
+                <p class="text-xs font-display tracking-widest text-slate-400 uppercase">© 2026 DREAMRP. ALL RIGHTS RESERVED.</p>
+                <p class="text-[11px] text-slate-500 max-w-2xl mx-auto">
+                    This project is not affiliated with Rockstar Games, Take-Two Interactive, or Multi Theft Auto, and is not endorsed by any of them.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-banner" class="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-surface/95 border border-neonCyan/35 backdrop-blur-md p-4 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+            We use cookies to improve your browsing experience on DreamRP.
+        </p>
+        <button onclick="dismissCookie()" class="shrink-0 px-5 py-2 rounded-xl bg-gradient-to-r from-electric to-neonCyan text-white font-display text-xs font-bold uppercase tracking-wider glow-btn">
+            Accept
+        </button>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="relative w-full max-w-md rounded-3xl bg-surface border border-neonCyan/35 shadow-[0_0_60px_rgba(59,130,246,0.3)] p-6 sm:p-8">
+            <button onclick="closeLoginModal()" aria-label="Close modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-electric to-neonCyan flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(6,182,212,0.4)]">
+                    <i class="fa-solid fa-bolt text-black text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white">DreamRP Account</h3>
+                <p class="text-xs text-slate-400 mt-1">Sign in with Discord or your DreamRP credentials.</p>
+            </div>
+
+            <button onclick="showToast('Connecting to Discord OAuth2...'); closeLoginModal();" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display text-xs font-bold uppercase tracking-wider mb-5 transition-colors flex items-center justify-center gap-2">
+                <i class="fa-brands fa-discord text-base"></i> Continue with Discord
+            </button>
+
+            <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-5">
+                <div class="flex-1 h-px bg-white/10"></div>
+                <span>OR</span>
+                <div class="flex-1 h-px bg-white/10"></div>
+            </div>
+
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Username or Email</label>
+                    <input type="text" required placeholder="Abdo2008" class="w-full rounded-xl bg-void border border-white/10 focus:border-neonCyan px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full rounded-xl bg-void border border-white/10 focus:border-neonCyan px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-electric to-neonCyan text-white font-display text-xs font-bold uppercase tracking-wider glow-btn">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. Staff Data & Expand Toggle
+        const staffMembers = [
+            { name: 'Abdo2008', role: 'Developer & Owner', initials: 'A8', color: 'from-electric to-neonCyan text-black' },
+            { name: 'Yassine_RP', role: 'Owner', initials: 'YR', color: 'from-blue-600 to-electric text-white' },
+            { name: 'Kairo', role: 'Co-Owner', initials: 'KR', color: 'from-cyan-500 to-blue-500 text-black' },
+            { name: 'HamzaDEV', role: 'Manager', initials: 'HD', color: 'from-indigo-500 to-blue-600 text-white' },
+            { name: 'Nabil', role: 'High Staff Team', initials: 'NB', color: 'from-purple-500 to-indigo-500 text-white' },
+            { name: 'Sami_MTA', role: 'Staff Team', initials: 'SM', color: 'from-emerald-500 to-cyan-500 text-black' },
+            { name: 'Oussama', role: 'Trial Admin', initials: 'OS', color: 'from-amber-500 to-orange-500 text-black' },
+            { name: 'Aymane', role: 'Senior Supporter', initials: 'AY', color: 'from-sky-500 to-blue-500 text-white' },
+            { name: 'Marwan', role: 'Supporter', initials: 'MW', color: 'from-slate-600 to-slate-400 text-white' }
+        ];
+        let showAllStaff = false;
+
+        function renderStaff() {
+            const list = showAllStaff ? staffMembers : staffMembers.slice(0, 6);
+            document.getElementById('staff-grid').innerHTML = list.map(m => `
+                <div class="dream-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br ${m.color} flex items-center justify-center font-display font-black text-lg shadow-lg">
+                        ${m.initials}
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-white text-base">${m.name}</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-electric/15 text-neonCyan border border-neonCyan/30">
+                            ${m.role}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('toggle-staff-btn').innerHTML = showAllStaff
+                ? '<span>Show Less</span> <i class="fa-solid fa-chevron-up text-[11px]"></i>'
+                : '<span>Show All Staff</span> <i class="fa-solid fa-chevron-down text-[11px]"></i>';
+        }
+        function toggleStaff() { showAllStaff = !showAllStaff; renderStaff(); }
+        renderStaff();
+
+        // 2. Supporters Leaderboard (#1-#3 shown initially, expand to #10)
+        const supportersData = [
+            { rank: 1, name: 'ShadowKing', id: '#1042', amount: '1,500.00 MAD' },
+            { rank: 2, name: 'CasablancaVIP', id: '#0819', amount: '900.00 MAD' },
+            { rank: 3, name: 'GhostRider_MA', id: '#1204', amount: '650.00 MAD' },
+            { rank: 4, name: 'Private Supporter', id: '#0021', amount: 'Private Donation' },
+            { rank: 5, name: 'AtlasWolf', id: '#2190', amount: '400.00 MAD' },
+            { rank: 6, name: 'RabatBoss', id: '#1556', amount: '350.00 MAD' },
+            { rank: 7, name: 'TangerDrift', id: '#1788', amount: '250.00 MAD' },
+            { rank: 8, name: 'FesLegend', id: '#0492', amount: '200.00 MAD' },
+            { rank: 9, name: 'Private Supporter', id: '#0887', amount: 'Private Donation' },
+            { rank: 10, name: 'MarrakechRP', id: '#3104', amount: '100.00 MAD' }
+        ];
+        let showAllSupporters = false;
+
+        function renderSupporters() {
+            const list = showAllSupporters ? supportersData : supportersData.slice(0, 3);
+            document.getElementById('supporters-list').innerHTML = list.map(s => {
+                const badge = s.rank === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    : s.rank === 2 ? 'bg-slate-400/20 text-slate-200 border-slate-400/40'
+                    : s.rank === 3 ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
+                    : 'bg-electric/15 text-neonCyan border-electric/30';
+                return `
+                    <div class="dream-card rounded-2xl px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <span class="w-10 h-10 rounded-xl border ${badge} flex items-center justify-center font-display font-black text-sm">#${s.rank}</span>
+                            <div>
+                                <div class="font-semibold text-white text-sm sm:text-base">${s.name}</div>
+                                <div class="text-xs font-mono text-slate-400">Player ID: ${s.id}</div>
+                            </div>
+                        </div>
+                        <div class="font-display font-bold text-xs sm:text-sm text-neonCyan">${s.amount}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('toggle-supporters-btn').innerHTML = showAllSupporters
+                ? '<span>Show Less</span> <i class="fa-solid fa-chevron-up text-[11px]"></i>'
+                : '<span>Show More</span> <i class="fa-solid fa-chevron-down text-[11px]"></i>';
+        }
+        function toggleSupporters() { showAllSupporters = !showAllSupporters; renderSupporters(); }
+        renderSupporters();
+
+        // 3. Language Switcher (English, العربية RTL, Français, ⵜⴰⵎⴰⵣⵉⵖⵜ)
+        const i18n = {
+            en: { label: 'English', dir: 'ltr', nav_home: 'Home', nav_about: 'About', nav_gallery: 'Gallery', nav_creators: 'Content Creators', nav_partners: 'Partners', nav_whitelist: 'Whitelist', nav_contact: 'Contact', btn_login: 'Login', hero_tagline: 'We are not just an MTA Server', hero_cta_start: 'Get Started', hero_cta_discord: 'Join Discord', pill_season: 'Current season 1', pill_build: 'Current build 1.0.0', scroll_explore: 'Scroll to explore', dl_title: 'DOWNLOAD & PLAY', dl_sub: 'Everything you need to join the most immersive Moroccan roleplay experience.', staff_title: 'OUR STAFF' },
+            ar: { label: 'العربية', dir: 'rtl', nav_home: 'الرئيسية', nav_about: 'حول السيرفر', nav_gallery: 'المعرض', nav_creators: 'صناع المحتوى', nav_partners: 'الشركاء', nav_whitelist: 'الوايت ليست', nav_contact: 'تواصل معنا', btn_login: 'تسجيل الدخول', hero_tagline: 'نحن لسنا مجرد سيرفر MTA', hero_cta_start: 'ابدأ الآن', hero_cta_discord: 'دخول الديسكورد', pill_season: 'الموسم الحالي 1', pill_build: 'الإصدار الحالي 1.0.0', scroll_explore: 'مرر للاستكشاف', dl_title: 'التحميل واللعب', dl_sub: 'كل ما تحتاجه للدخول إلى أفضل تجربة رول بلاي مغربية.', staff_title: 'طاقم الإدارة' },
+            fr: { label: 'Français', dir: 'ltr', nav_home: 'Accueil', nav_about: 'À propos', nav_gallery: 'Galerie', nav_creators: 'Créateurs', nav_partners: 'Partenaires', nav_whitelist: 'Whitelist', nav_contact: 'Contact', btn_login: 'Connexion', hero_tagline: 'Nous ne sommes pas qu’un serveur MTA', hero_cta_start: 'Commencer', hero_cta_discord: 'Rejoindre Discord', pill_season: 'Saison actuelle 1', pill_build: 'Version 1.0.0', scroll_explore: 'Défiler pour explorer', dl_title: 'TÉLÉCHARGER & JOUER', dl_sub: 'Tout ce qu’il faut pour rejoindre le meilleur RP marocain.', staff_title: 'NOTRE ÉQUIPE' },
+            tzm: { label: 'ⵜⴰⵎⴰⵣⵉⵖⵜ', dir: 'ltr', nav_home: 'ⴰⵙⵏⵓⴱⴳ', nav_about: 'ⵅⴼ', nav_gallery: 'ⵜⵉⵡⵍⴰⴼⵉⵏ', nav_creators: 'ⵉⵎⵙⵏⵓⵍⴼⵓⵜⵏ', nav_partners: 'ⵉⵎⴷⵔⴰⵡⵏ', nav_whitelist: 'Whitelist', nav_contact: 'ⴰⵎⵢⴰⵡⴰⴹ', btn_login: 'ⴰⴽⵛⵓⵎ', hero_tagline: 'Ur nelli ara kan d serveur MTA', hero_cta_start: 'ⴱⴷⵓ ⴷⵖⵉ', hero_cta_discord: 'Discord', pill_season: 'Season 1', pill_build: 'Build 1.0.0', scroll_explore: 'Scroll to explore', dl_title: 'DOWNLOAD & PLAY', dl_sub: 'Everything you need to join DreamRP.', staff_title: 'OUR STAFF' }
+        };
+
+        function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('hidden'); }
+        function setLanguage(code) {
+            const t = i18n[code];
+            document.documentElement.setAttribute('dir', t.dir);
+            document.documentElement.setAttribute('lang', code);
+            document.getElementById('current-lang-label').textContent = t.label;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+            document.getElementById('lang-menu').classList.add('hidden');
+            showToast(`Language switched to ${t.label}`);
+        }
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('#lang-btn') && !e.target.closest('#lang-menu')) {
+                document.getElementById('lang-menu').classList.add('hidden');
+            }
+        });
+
+        // 4. Login Modal & Mobile Menu
+        const loginModal = document.getElementById('login-modal');
+        function openLoginModal() { loginModal.classList.remove('hidden'); loginModal.classList.add('flex'); }
+        function closeLoginModal() { loginModal.classList.add('hidden'); loginModal.classList.remove('flex'); }
+        loginModal.addEventListener('click', (e) => { if (e.target === loginModal) closeLoginModal(); });
+        function handleLoginSubmit(e) { e.preventDefault(); closeLoginModal(); showToast('Signed in successfully! Welcome back to DreamRP.'); }
+
+        const mobileMenu = document.getElementById('mobile-menu');
+        function closeMobileMenu() { mobileMenu.classList.add('hidden'); }
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', closeMobileMenu));
+
+        // 5. Cookie Banner
+        function dismissCookie() { document.getElementById('cookie-banner').classList.add('hidden'); }
+
+        // 6. Clipboard & Toast Notifications
+        function copyToClipboard(text, message) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(message || 'Copied to clipboard!'); }
+            catch (err) { showToast('Copy: ' + text); }
+            document.body.removeChild(ta);
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // 7. Smooth Scroll Reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
